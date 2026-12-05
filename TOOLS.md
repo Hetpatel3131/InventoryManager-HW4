@@ -1,135 +1,112 @@
 # Developer Tool Exploration
 
-Project: Inventory Manager, using the supplied Homework 1 instructor solution
-checkpoint. The two categories are Code Quality and Documentation.
+For this project, I used the Inventory Manager from the Homework 1 instructor checkpoint. I explored two tools from different categories: Ruff for code quality and MkDocs for documentation. The `evidence/` folder contains the original source snapshot, command output, and before-and-after comparisons. Project assistance is documented in `AI_ASSISTANCE.md`.
 
-AI assistance: ChatGPT helped prepare the tool integrations, documentation, and reflection. The initial checks were run in ChatGPT's workspace using Python 3.12.14. The evidence folder contains the recorded results. See `AI_ASSISTANCE.md` for details.
-
-## Tool 1: Ruff
+## Tool 1: Ruff — Code Quality
 
 ### What problem does this tool solve?
 
-Ruff checks Python code for selected code-quality problems and can format it
-consistently. It helps identify small improvements that are easy to miss when
-only checking whether the program runs. It is not a replacement for testing.
+Running Inventory Manager tells me whether a menu option works for the input I tried. Ruff checks the Python source for problems or simplifications I might miss while using the program. It can also format the file so that details such as quotation marks and line breaks are consistent.
 
 ### How did I use it?
 
-Ruff 0.17.5 was installed in a virtual environment with
-`python -m pip install -r requirements-dev.txt`. The `pyproject.toml` file sets
-an 88-character line length, Python 3.10 as the syntax target, common error and
-import checks, and the `FURB122` rule. The initial source was inspected using
-`python -m ruff check inventory_manager.py` and
-`python -m ruff format --check inventory_manager.py` before changing it.
+The project uses Ruff 0.17.5, installed in a virtual environment from `requirements-dev.txt`. The settings in `pyproject.toml` include an 88-character line length, a Python 3.10 syntax target, and the `FURB122` rule for loops that repeatedly write to a file.
+
+The baseline checks on the original source were:
+
+```bash
+python -m ruff check inventory_manager.py
+python -m ruff format --check inventory_manager.py
+```
 
 ### What did it find, change, or automate?
 
-The configured linter reported one `FURB122` issue in `save_inventory()`.
-The function called `file.write()` once per item inside a loop. Ruff suggested
-using `file.writelines()` with the generated record strings. The formatter
-also reported that the one Python source file needed formatting.
+Ruff reported one `FURB122` finding in `save_inventory()`. The original function used a loop that called `file.write()` once for each inventory item. Ruff suggested passing the formatted records to `file.writelines()` instead. The separate formatting check also reported that `inventory_manager.py` needed formatting.
 
 ### What did I change in response?
 
-After inspecting the result, the supported fix was applied using
-`python -m ruff check --fix inventory_manager.py`, followed by
-`python -m ruff format inventory_manager.py`. The save function now uses
-`file.writelines()` and keeps a newline at the end of each record. Quote style
-and wrapping are consistent. Save/load checks and menu workflows produced the
-same results as the original source. No speed improvement was measured.
+The following commands applied the suggested fix and formatted the source file:
+
+```bash
+python -m ruff check --fix inventory_manager.py
+python -m ruff format inventory_manager.py
+```
+
+The revised save function passes the records to `file.writelines()`. Each record still includes its ending newline, which matters because Inventory Manager expects one item per line when it reads the file again. The save/load comparison confirmed that the original and revised functions produced the same file contents for the cases checked.
 
 ### Before and After
 
-| Measurement | Before | After |
+| Check | Before | After |
 | --- | --- | --- |
-| Configured Ruff lint issues in the Python source | 1 (`FURB122`) | 0 |
-| Python source files requiring formatting | 1 | 0 |
-| Sample summary | 5 items, quantity 52, 2 low stock | Same |
+| Findings from the configured Ruff rules | 1 (`FURB122`) | 0 |
+| Python source files needing formatting | 1 | 0 |
+| Inventory summary using the sample data | 5 items, total quantity 52, 2 low-stock items | Same result |
 
-The original output is in `evidence/before_ruff_lint.txt` and
-`evidence/before_ruff_format.txt`. Final results are in
-`evidence/after_ruff_lint.txt` and `evidence/after_ruff_format.txt`.
-`evidence/code_changes.diff` shows the exact code changes, and
-`evidence/behavior_verification.txt` records the behavior checks. The Tool 1
-screenshot is `HW4_Tool1_Ruff.png` in the supplied submission package.
-Its baseline command checks the preserved original source; it does not alter
-the final program to recreate an issue.
+The baseline results are in `evidence/before_ruff_lint.txt` and `evidence/before_ruff_format.txt`. The final results are in `evidence/after_ruff_lint.txt` and `evidence/after_ruff_format.txt`. The source changes are in `evidence/code_changes.diff`, and the behavior checks are in `evidence/behavior_verification.txt`.
+
+For the final check in Codespaces, I ran `python -m ruff check .` and `python -m ruff format --check inventory_manager.py`. The Ruff screenshot for Blackboard shows both commands and their results: `All checks passed!` and `1 file already formatted`.
 
 ### Would I use this tool again?
 
-I would use Ruff again because a short command can check code quality and
-formatting before I submit or commit a project. I would still read the
-reported change and run the program afterward, because clean lint output
-does not prove that all behavior is correct.
+I would use Ruff before committing changes to a Python project. It pointed me to a specific function and showed a change small enough to review. For a change to a save function, I would also check the saved file itself. In this project, preserving one inventory item per line mattered more than how the loop looked.
 
----
-
-## Tool 2: MkDocs
+## Tool 2: MkDocs — Documentation
 
 ### What problem does this tool solve?
 
-MkDocs converts Markdown files into a documentation website. It helps users
-find setup instructions, examples, and troubleshooting information through
-organized navigation and search.
+Someone opening Inventory Manager for the first time needs to know how to start it, what the menu options do, and how the inventory file is organized. MkDocs turns Markdown instructions into a website with navigation and search, so a user can go directly to the topic they need.
 
 ### How did I use it?
 
-MkDocs 1.6.1 was installed through the same `requirements-dev.txt` file.
-The `mkdocs.yml` configuration gives the site a name, selects the built-in
-theme, and lists five documentation pages. The site was generated using
-`python -m mkdocs build --strict`. It can be previewed locally with
-`python -m mkdocs serve`.
+The project uses MkDocs 1.6.1, installed from the same `requirements-dev.txt` file as Ruff. The `mkdocs.yml` file sets the site name, selects the built-in theme, and defines the order of the five pages in the navigation menu. The page source files are in `docs/`.
+
+I ran the following command in Codespaces to build the site. Strict mode makes the build fail if MkDocs reports a warning.
+
+```bash
+python -m mkdocs build --strict
+```
 
 ### What did it find, change, or automate?
 
-The supplied checkpoint had a manual testing record but no MkDocs
-configuration or documentation website. After adding the source pages,
-MkDocs built the website successfully with strict mode enabled. It generated
-HTML pages, navigation, and a search index from the Markdown files.
+The Homework 1 checkpoint included a manual testing record, but it had no MkDocs configuration or documentation website. Once the Markdown pages and configuration were in place, MkDocs generated the HTML pages, navigation menu, and search index. The same build command can regenerate the site after a guide changes.
 
 ### What did I change in response?
 
-The project now includes a guide covering setup, all seven menu choices,
-input rules, the inventory file format, troubleshooting, and developer
-commands. This gives a new user a practical way to learn the program without
-reading the Python code. The generated `site/` folder is ignored by Git
-because MkDocs can rebuild it from the source files.
+The project now includes five pages:
+
+| Page | What a reader can find there |
+| --- | --- |
+| Home | An overview of Inventory Manager and its documentation |
+| Getting Started | How to start the program |
+| User Guide | How to use the seven menu options |
+| Data and Troubleshooting | The inventory file format, input rules, and common problems |
+| Developer Tools | The commands used to check the code and build the documentation |
+
+Git tracks the Markdown pages and `mkdocs.yml`. The generated `site/` folder is listed in `.gitignore` because MkDocs can rebuild it from those files.
 
 ### Before and After
 
-| Evidence | Before | After |
+| Check | Before | After |
 | --- | --- | --- |
-| MkDocs configuration | None in the supplied checkpoint | `mkdocs.yml` |
+| MkDocs configuration | None | `mkdocs.yml` included |
 | MkDocs source pages | 0 | 5 |
-| Documentation website | Not supplied | Successfully generated |
-| Strict build | Not configured | Exit code 0 |
+| Documentation website | None | HTML pages, navigation, and search generated |
+| Strict build | No MkDocs build configured | Build completed successfully |
 
-`evidence/before_docs.txt` records the starting condition.
-`evidence/after_mkdocs_build.txt` contains the successful build output.
-The source pages are in `docs/`. The Tool 2 screenshot is
-`HW4_Tool2_MkDocs.png` in the supplied submission package.
+`evidence/before_docs.txt` records the starting condition. `evidence/after_mkdocs_build.txt` contains the recorded build output. The MkDocs screenshot for Blackboard shows my Codespaces command, `python -m mkdocs build --strict`, and the result, `Documentation built in 0.15 seconds`.
 
 ### Would I use this tool again?
 
-I would use MkDocs again for a project with several setup steps or features.
-Writing Markdown is straightforward, and the navigation makes the guide
-easier to browse. For a very small script, a short README may be enough.
-
----
+I would use MkDocs again for a project like Inventory Manager. A new user looking for setup instructions and a developer looking for Ruff commands need different information. Giving each topic its own page makes both easier to find. For a script with only one or two instructions, I would use a README.
 
 ## Overall Reflection
 
-MkDocs provided the most value to this project because it added a complete
-user guide to a checkpoint that only supplied a manual testing record.
-Ruff also helped by identifying a real simplification in the save function
-and applying consistent formatting. The useful lesson is that tools solve
-different problems: a clean code check and a successful documentation build
-both help, but the application still needs to be run and checked.
+MkDocs was the more useful tool for this project. The original checkpoint had a record of manual tests, but someone trying to use Inventory Manager still needed instructions. The new guide gives that person a place to look up a menu option or understand the inventory file. Ruff helped with a narrower task: simplifying the save function. What I learned from that change was to check the result that matters to the user. Ruff confirmed that the code passed its checks, and comparing the saved records confirmed that the file format stayed the same.
 
 ## Official Documentation Consulted
 
 - [Ruff configuration](https://docs.astral.sh/ruff/configuration/)
 - [Ruff formatter](https://docs.astral.sh/ruff/formatter/)
-- [Ruff FURB122 rule](https://docs.astral.sh/ruff/rules/for-loop-writes/)
+- [Ruff FURB122 rule for loops that write to a file](https://docs.astral.sh/ruff/rules/for-loop-writes/)
 - [MkDocs getting started](https://www.mkdocs.org/getting-started/)
 - [MkDocs configuration](https://www.mkdocs.org/user-guide/configuration/)
